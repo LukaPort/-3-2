@@ -6,7 +6,6 @@
 
 int run_interactive(void)
 {
-    const char *result_filename = "result.txt";
     int repeat = 1;
 
     while (repeat) {
@@ -15,16 +14,33 @@ int run_interactive(void)
         printf("Введите целые числа через пробел: ");
         io_read_stack(stdin, stack);
 
-        io_save_original(result_filename, stack);
+        Stack *merge_stack = stack_create();
+        Stack *temporary = stack_create();
+        while (!stack_is_empty(stack)) {
+            stack_move_top(stack, temporary);
+        }
+        while (!stack_is_empty(temporary)) {
+            int value = stack_pop(temporary);
+            stack_push(stack, value);
+            stack_push(merge_stack, value);
+        }
+        stack_destroy(temporary);
 
+        io_save_original("result.txt", stack);
+
+        printf("Сортировка вставками: ");
         stack_sort_insertion(stack);
-
-        printf("Отсортированный ряд: ");
         io_print_sorted(stdout, stack);
-        io_append_sorted(result_filename, stack);
+        io_append_sorted("result.txt", stack);
 
-        printf("Результат сохранён в %s.\n", result_filename);
+        printf("Сортировка слиянием: ");
+        stack_sort_merge(merge_stack);
+        io_print_sorted(stdout, merge_stack);
+        io_append_sorted("result.txt", merge_stack);
+
+        printf("Результат сохранён в result.txt.\n");
         stack_destroy(stack);
+        stack_destroy(merge_stack);
 
         printf("Повторить? (y/n): ");
         int answer = getchar();
