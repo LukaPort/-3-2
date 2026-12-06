@@ -1,3 +1,7 @@
+all: lab3.exe
+
+.PHONY: all
+
 lab3.exe: main.o stack.o sort.o fileio.o
 	gcc -o lab3.exe main.o stack.o sort.o fileio.o
 
