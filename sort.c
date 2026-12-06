@@ -4,17 +4,22 @@
 void sort_move_all(Stack *source, Stack *destination)
 {
     while (!stack_is_empty(source)) {
-        stack_move_top(source, destination);
+        stack_push(destination, stack_pop(source));
     }
 }
 
 void merge_sorted_stacks(Stack *left, Stack *right, Stack *merged)
 {
     while (!stack_is_empty(left) && !stack_is_empty(right)) {
-        if (stack_peek(left) <= stack_peek(right)) {
-            stack_move_top(left, merged);
+        int left_value = stack_pop(left);
+        int right_value = stack_pop(right);
+
+        if (left_value <= right_value) {
+            stack_push(right, right_value);
+            stack_push(merged, left_value);
         } else {
-            stack_move_top(right, merged);
+            stack_push(left, left_value);
+            stack_push(merged, right_value);
         }
     }
 
@@ -26,17 +31,19 @@ void stack_sort_insertion(Stack *stack)
 {
     Stack *ordered = stack_create();
     Stack *holding = stack_create();
-    Stack *candidate = stack_create();
-
     while (!stack_is_empty(stack)) {
-        stack_move_top(stack, candidate);
-        int candidate_value = stack_peek(candidate);
+        int candidate_value = stack_pop(stack);
 
-        while (!stack_is_empty(ordered) && stack_peek(ordered) > candidate_value) {
-            stack_move_top(ordered, holding);
+        while (!stack_is_empty(ordered)) {
+            int ordered_value = stack_pop(ordered);
+            if (ordered_value <= candidate_value) {
+                stack_push(ordered, ordered_value);
+                break;
+            }
+            stack_push(holding, ordered_value);
         }
 
-        stack_move_top(candidate, ordered);
+        stack_push(ordered, candidate_value);
         sort_move_all(holding, ordered);
     }
 
@@ -44,7 +51,6 @@ void stack_sort_insertion(Stack *stack)
 
     stack_destroy(ordered);
     stack_destroy(holding);
-    stack_destroy(candidate);
 }
 
 void stack_sort_merge_recursive(Stack *stack)
@@ -59,7 +65,7 @@ void stack_sort_merge_recursive(Stack *stack)
     size_t left_count = count / 2;
 
     while (left_count > 0) {
-        stack_move_top(stack, left);
+        stack_push(left, stack_pop(stack));
         --left_count;
     }
 

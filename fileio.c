@@ -5,7 +5,7 @@
 void io_move_all(Stack *source, Stack *destination)
 {
     while (!stack_is_empty(source)) {
-        stack_move_top(source, destination);
+        stack_push(destination, stack_pop(source));
     }
 }
 
@@ -49,8 +49,9 @@ void io_save_original(const char *filename, Stack *stack)
     io_move_all(stack, first);
 
     while (!stack_is_empty(first)) {
-        fprintf(file, "%d ", stack_peek(first));
-        stack_move_top(first, second);
+        int value = stack_pop(first);
+        fprintf(file, "%d ", value);
+        stack_push(second, value);
     }
     fputc('\n', file);
 
@@ -71,8 +72,9 @@ void write_sorted(FILE *output, Stack *stack, int include_label)
     }
 
     while (!stack_is_empty(stack)) {
-        fprintf(output, "%d ", stack_peek(stack));
-        stack_move_top(stack, temporary);
+        int value = stack_pop(stack);
+        fprintf(output, "%d ", value);
+        stack_push(temporary, value);
     }
     fputc('\n', output);
 

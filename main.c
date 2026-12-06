@@ -17,7 +17,7 @@ int run_interactive(void)
         Stack *merge_stack = stack_create();
         Stack *temporary = stack_create();
         while (!stack_is_empty(stack)) {
-            stack_move_top(stack, temporary);
+            stack_push(temporary, stack_pop(stack));
         }
         while (!stack_is_empty(temporary)) {
             int value = stack_pop(temporary);
