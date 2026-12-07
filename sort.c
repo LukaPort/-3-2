@@ -53,7 +53,7 @@ void stack_sort_insertion(Stack *stack)
     stack_destroy(holding);
 }
 
-void stack_sort_merge_recursive(Stack *stack)
+void stack_sort_merge(Stack *stack)
 {
     size_t count = stack_size(stack);
     if (count < 2) {
@@ -69,8 +69,8 @@ void stack_sort_merge_recursive(Stack *stack)
         --left_count;
     }
 
-    stack_sort_merge_recursive(left);
-    stack_sort_merge_recursive(stack);
+    stack_sort_merge(left);
+    stack_sort_merge(stack);
     merge_sorted_stacks(left, stack, merged);
     sort_move_all(merged, stack);
 
@@ -78,7 +78,3 @@ void stack_sort_merge_recursive(Stack *stack)
     stack_destroy(merged);
 }
 
-void stack_sort_merge(Stack *stack)
-{
-    stack_sort_merge_recursive(stack);
-}
