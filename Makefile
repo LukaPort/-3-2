@@ -2,8 +2,8 @@ all: lab3.exe
 
 .PHONY: all
 
-lab3.exe: main.o stack.o sort.o fileio.o
-	gcc -o lab3.exe main.o stack.o sort.o fileio.o
+lab3.exe: main.o stack.o sort.o fileio.o benchmark.o
+	gcc -o lab3.exe main.o stack.o sort.o fileio.o benchmark.o
 
 main.o: main.c fileio.h sort.h stack.h
 	gcc -c main.c -o main.o
@@ -16,3 +16,7 @@ sort.o: sort.c sort.h stack.h
 
 fileio.o: fileio.c fileio.h stack.h
 	gcc -c fileio.c -o fileio.o
+
+benchmark.o: benchmark.c benchmark.h fileio.h sort.h stack.h
+	gcc -c benchmark.c -o benchmark.o
+
