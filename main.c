@@ -1,5 +1,6 @@
 #include "fileio.h"
 #include "sort.h"
+#include "benchmark.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -58,6 +59,11 @@ int run_interactive(void)
 
 int main(int argc, char **argv)
 {
+    if (argc == 2 && strcmp(argv[1], "--benchmark") == 0) {
+        run_benchmark();
+        return 0;
+    }
+
     if (argc == 3 && strcmp(argv[1], "--file") == 0) {
         io_show_file(argv[2], stdout);
         return 0;
