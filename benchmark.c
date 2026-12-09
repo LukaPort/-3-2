@@ -5,6 +5,7 @@
 #include "stack.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <time.h>
 
 double measure_sort(const char *filename, int use_merge)
@@ -57,5 +58,6 @@ void run_benchmark(void)
     benchmark_one_file(results, "test_data/2000.txt", 2000);
 
     fclose(results);
+    system("python plot_benchmark.py");
     printf("Результаты записаны в benchmark_results.csv\n");
 }
