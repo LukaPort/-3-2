@@ -55,26 +55,37 @@ void stack_sort_insertion(Stack *stack)
 
 void stack_sort_merge(Stack *stack)
 {
-    size_t count = stack_size(stack);
-    if (count < 2) {
+    Stack *left = stack_create();
+    Stack *right = stack_create();
+    Stack *merged = stack_create();
+    int take_left = 1;
+
+    while (!stack_is_empty(stack)) {
+        int value = stack_pop(stack);
+        if (take_left) {
+            stack_push(left, value);
+        } else {
+            stack_push(right, value);
+        }
+        take_left = !take_left;
+    }
+
+    if (stack_is_empty(left) || stack_is_empty(right)) {
+        sort_move_all(left, stack);
+        sort_move_all(right, stack);
+        stack_destroy(left);
+        stack_destroy(right);
+        stack_destroy(merged);
         return;
     }
 
-    Stack *left = stack_create();
-    Stack *merged = stack_create();
-    size_t left_count = count / 2;
-
-    while (left_count > 0) {
-        stack_push(left, stack_pop(stack));
-        --left_count;
-    }
-
     stack_sort_merge(left);
-    stack_sort_merge(stack);
-    merge_sorted_stacks(left, stack, merged);
+    stack_sort_merge(right);
+    merge_sorted_stacks(left, right, merged);
     sort_move_all(merged, stack);
 
     stack_destroy(left);
+    stack_destroy(right);
     stack_destroy(merged);
 }
 

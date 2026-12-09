@@ -40,17 +40,6 @@ int stack_is_empty(const Stack *stack)
     return stack->top == NULL;
 }
 
-size_t stack_size(const Stack *stack)
-{
-    size_t size = 0;
-    StackNode *node = stack->top;
-    while (node != NULL) {
-        ++size;
-        node = node->next;
-    }
-    return size;
-}
-
 void stack_destroy(Stack *stack)
 {
     while (!stack_is_empty(stack)) {
