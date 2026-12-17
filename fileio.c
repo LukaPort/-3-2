@@ -1,6 +1,7 @@
 #include "fileio.h"
 
 #include <ctype.h>
+#include <limits.h>
 
 void io_move_all(Stack *source, Stack *destination)
 {
@@ -9,33 +10,69 @@ void io_move_all(Stack *source, Stack *destination)
     }
 }
 
-void io_read_stack(FILE *input, Stack *stack)
+int io_read_stack(FILE *input, Stack *stack)
 {
     int sign = 1;
-    int value = 0;
+    long long value = 0;
     int reading = 0;
+    int digits = 0;
+    int count = 0;
+    int valid = 1;
     int ch;
 
     while ((ch = fgetc(input)) != EOF && ch != '\n') {
-        if (isspace((unsigned char)ch)) {
+        if (isspace(ch)) {
             if (reading) {
-                stack_push(stack, sign * value);
+                if (digits == 0) {
+                    valid = 0;
+                } else if (valid) {
+                    stack_push(stack, (int)(sign * value));
+                    ++count;
+                }
                 sign = 1;
                 value = 0;
                 reading = 0;
+                digits = 0;
             }
-        } else if (!reading && (ch == '-' || ch == '+')) {
-            sign = ch == '-' ? -1 : 1;
+        } else if (ch == '-' || ch == '+') {
+            if (reading) {
+                valid = 0;
+            } else {
+                sign = ch == '-' ? -1 : 1;
+                reading = 1;
+            }
+        } else if (ch >= '0' && ch <= '9') {
+            int digit = ch - '0';
+            long long limit = sign < 0 ? (long long)INT_MAX + 1 : INT_MAX;
             reading = 1;
+            if (value > (limit - digit) / 10) {
+                valid = 0;
+            } else if (valid) {
+                value = value * 10 + digit;
+            }
+            ++digits;
         } else {
-            value = value * 10 + ch - '0';
-            reading = 1;
+            valid = 0;
         }
     }
 
     if (reading) {
-        stack_push(stack, sign * value);
+        if (digits == 0) {
+            valid = 0;
+        } else if (valid) {
+            stack_push(stack, (int)(sign * value));
+            ++count;
+        }
     }
+
+    if (!valid || count == 0) {
+        while (!stack_is_empty(stack)) {
+            stack_pop(stack);
+        }
+        return 0;
+    }
+
+    return 1;
 }
 
 void io_save_original(const char *filename, Stack *stack)

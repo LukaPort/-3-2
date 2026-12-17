@@ -13,7 +13,9 @@ int run_interactive(void)
         Stack *stack = stack_create();
 
         printf("Введите целые числа через пробел: ");
-        io_read_stack(stdin, stack);
+        while (!io_read_stack(stdin, stack)) {
+            printf("Некорректный ввод. Введите целые числа через пробел: ");
+        }
 
         Stack *merge_stack = stack_create();
         Stack *temporary = stack_create();
