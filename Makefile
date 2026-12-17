@@ -1,7 +1,5 @@
-all: lab3.exe
-
 .PHONY: all
-
+all: lab3.exe
 lab3.exe: main.o stack.o sort.o fileio.o benchmark.o
 	gcc -o lab3.exe main.o stack.o sort.o fileio.o benchmark.o
 

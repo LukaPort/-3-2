@@ -6,37 +6,41 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 
-double measure_sort(const char *filename, int use_merge)
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+double measure_sort_qpc(const char *filename, int use_merge)
 {
-    double total_seconds = 0.0;
+    FILE *input = fopen(filename, "r");
+    Stack *stack = stack_create();
+    io_read_stack(input, stack);
+    fclose(input);
 
-    for (int trial = 0; trial < 15; ++trial) {
-        FILE *input = fopen(filename, "r");
-        Stack *stack = stack_create();
-        io_read_stack(input, stack);
-        fclose(input);
-
-        clock_t start = clock();
-        if (use_merge) {
-            stack_sort_merge(stack);
-        } else {
-            stack_sort_insertion(stack);
-        }
-        clock_t finish = clock();
-
-        total_seconds += (double)(finish - start) / CLOCKS_PER_SEC;
-        stack_destroy(stack);
+    LARGE_INTEGER frequency;
+    QueryPerformanceFrequency(&frequency);
+    LARGE_INTEGER start;
+    LARGE_INTEGER finish;
+    QueryPerformanceCounter(&start);
+    if (use_merge) {
+        stack_sort_merge(stack);
+    } else {
+        stack_sort_insertion(stack);
     }
+    QueryPerformanceCounter(&finish);
+    stack_destroy(stack);
 
-    return total_seconds * 1000.0 / 15.0;
+    return (double)(finish.QuadPart - start.QuadPart) * 1000.0 /
+           (double)frequency.QuadPart;
 }
 
 void benchmark_one_file(FILE *results, const char *filename, int count)
 {
-    double insertion_ms = measure_sort(filename, 0);
-    double merge_ms = measure_sort(filename, 1);
+    printf("Замер для %d чисел...\n", count);
+    fflush(stdout);
+
+    double insertion_ms = measure_sort_qpc(filename, 0);
+    double merge_ms = measure_sort_qpc(filename, 1);
 
     fprintf(results, "%d,%.6f,%.6f\n", count, insertion_ms, merge_ms);
     printf("%d чисел: вставки %.3f мс, слияние %.3f мс\n",
@@ -48,6 +52,7 @@ void run_benchmark(void)
     FILE *results = fopen("benchmark_results.csv", "w");
     fprintf(results, "count,insertion_ms,merge_ms\n");
 
+    benchmark_one_file(results, "test_data/insertion_case_2.txt", 2);
     benchmark_one_file(results, "test_data/250.txt", 250);
     benchmark_one_file(results, "test_data/500.txt", 500);
     benchmark_one_file(results, "test_data/750.txt", 750);

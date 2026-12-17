@@ -68,7 +68,7 @@ void stack_sort_merge(Stack *stack)
             stack_push(right, value);
         }
         take_left = !take_left;
-    }
+    } 
 
     if (stack_is_empty(left) || stack_is_empty(right)) {
         sort_move_all(left, stack);

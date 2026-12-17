@@ -19,7 +19,7 @@ axes[0].plot(counts, insertion_ms, marker="o", label="Прямое включе�
 axes[0].plot(counts, merge_ms, marker="o", label="Слияние")
 axes[0].set_title("Линейная шкала")
 axes[0].set_xlabel("Количество чисел")
-axes[0].set_ylabel("Среднее время, мс")
+axes[0].set_ylabel("Время, мс")
 axes[0].grid(True)
 axes[0].legend()
 
@@ -28,7 +28,7 @@ axes[1].plot(counts, merge_ms, marker="o", label="Слияние")
 axes[1].set_yscale("log")
 axes[1].set_title("Логарифмическая шкала времени")
 axes[1].set_xlabel("Количество чисел")
-axes[1].set_ylabel("Среднее время, мс (log)")
+axes[1].set_ylabel("Время, мс (log)")
 axes[1].grid(True, which="both")
 axes[1].legend()
 

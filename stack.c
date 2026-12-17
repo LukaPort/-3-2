@@ -13,14 +13,14 @@ struct Stack {
 
 Stack *stack_create(void)
 {
-    Stack *stack = malloc(sizeof(*stack));
+    Stack *stack = malloc(sizeof(Stack));
     stack->top = NULL;
     return stack;
 }
 
 void stack_push(Stack *stack, int value)
 {
-    StackNode *node = malloc(sizeof(*node));
+    StackNode *node = malloc(sizeof(StackNode));
     node->value = value;
     node->next = stack->top;
     stack->top = node;
@@ -35,7 +35,7 @@ int stack_pop(Stack *stack)
     return value;
 }
 
-int stack_is_empty(const Stack *stack)
+int stack_is_empty(Stack *stack)
 {
     return stack->top == NULL;
 }
@@ -45,5 +45,4 @@ void stack_destroy(Stack *stack)
     while (!stack_is_empty(stack)) {
         stack_pop(stack);
     }
-    free(stack);
 }

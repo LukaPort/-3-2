@@ -16,7 +16,7 @@ void io_read_stack(FILE *input, Stack *stack)
     int reading = 0;
     int ch;
 
-    while ((ch = fgetc(input)) != '\n') {
+    while ((ch = fgetc(input)) != EOF && ch != '\n') {
         if (isspace((unsigned char)ch)) {
             if (reading) {
                 stack_push(stack, sign * value);
