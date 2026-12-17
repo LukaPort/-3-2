@@ -7,7 +7,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
 double measure_sort_qpc(const char *filename, int use_merge)
@@ -52,7 +51,7 @@ void run_benchmark(void)
     FILE *results = fopen("benchmark_results.csv", "w");
     fprintf(results, "count,insertion_ms,merge_ms\n");
 
-    benchmark_one_file(results, "test_data/insertion_case_2.txt", 2);
+    benchmark_one_file(results, "test_data/2.txt", 2);
     benchmark_one_file(results, "test_data/250.txt", 250);
     benchmark_one_file(results, "test_data/500.txt", 500);
     benchmark_one_file(results, "test_data/750.txt", 750);
