@@ -9,7 +9,7 @@
 
 #include <windows.h>
 
-double measure_sort_qpc(const char *filename, int use_merge)
+double measure_sort(const char *filename, int use_merge)
 {
     FILE *input = fopen(filename, "r");
     Stack *stack = stack_create();
@@ -38,8 +38,8 @@ void benchmark_one_file(FILE *results, const char *filename, int count)
     printf("Замер для %d чисел...\n", count);
     fflush(stdout);
 
-    double insertion_ms = measure_sort_qpc(filename, 0);
-    double merge_ms = measure_sort_qpc(filename, 1);
+    double insertion_ms = measure_sort(filename, 0);
+    double merge_ms = measure_sort(filename, 1);
 
     fprintf(results, "%d,%.6f,%.6f\n", count, insertion_ms, merge_ms);
     printf("%d чисел: вставки %.3f мс, слияние %.3f мс\n",
@@ -51,7 +51,12 @@ void run_benchmark(void)
     FILE *results = fopen("benchmark_results.csv", "w");
     fprintf(results, "count,insertion_ms,merge_ms\n");
 
-    benchmark_one_file(results, "test_data/2.txt", 2);
+    for (int count = 2; count <= 100; ++count) {
+        char filename[64];
+        sprintf(filename, "test_data/%d.txt", count);
+        benchmark_one_file(results, filename, count);
+    }
+
     benchmark_one_file(results, "test_data/250.txt", 250);
     benchmark_one_file(results, "test_data/500.txt", 500);
     benchmark_one_file(results, "test_data/750.txt", 750);
