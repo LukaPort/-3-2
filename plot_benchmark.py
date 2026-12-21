@@ -23,8 +23,8 @@ small_merge_ms = merge_ms[:len(small_counts)]
 def smooth_with_median(values):
     smoothed = []
     for i in range(len(values)):
-        first = max(0, i - 2)
-        last = min(len(values), i + 3)
+        first = max(0, i - 5)
+        last = min(len(values), i + 6)
         smoothed.append(median(values[first:last]))
     return smoothed
 

@@ -13,14 +13,14 @@ struct Stack {
 
 Stack *stack_create(void)
 {
-    Stack *stack = malloc(sizeof(Stack));
+    Stack *stack = (Stack *)malloc(sizeof(Stack));
     stack->top = NULL;
     return stack;
 }
 
 void stack_push(Stack *stack, int value)
 {
-    StackNode *node = malloc(sizeof(StackNode));
+    StackNode *node = (StackNode *)malloc(sizeof(StackNode));
     node->value = value;
     node->next = stack->top;
     stack->top = node;
