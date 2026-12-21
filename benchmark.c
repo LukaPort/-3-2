@@ -9,7 +9,7 @@
 
 #include <windows.h>
 
-double measure_sort(const char *filename, int use_merge)
+double measure_sort_once(char *filename, int use_merge)
 {
     FILE *input = fopen(filename, "r");
     Stack *stack = stack_create();
@@ -33,40 +33,63 @@ double measure_sort(const char *filename, int use_merge)
            (double)frequency.QuadPart;
 }
 
-void benchmark_one_file(FILE *results, const char *filename, int count)
+double measure_sort(char *filename, int use_merge)
 {
-    printf("Замер для %d чисел...\n", count);
-    fflush(stdout);
+    double measurements[31];
 
-    double insertion_ms = measure_sort(filename, 0);
-    double merge_ms = measure_sort(filename, 1);
-
-    fprintf(results, "%d,%.6f,%.6f\n", count, insertion_ms, merge_ms);
-    printf("%d чисел: вставки %.3f мс, слияние %.3f мс\n",
-           count, insertion_ms, merge_ms);
-}
-
-void run_benchmark(void)
-{
-    FILE *results = fopen("benchmark_results.csv", "w");
-    fprintf(results, "count,insertion_ms,merge_ms\n");
-
-    for (int count = 2; count <= 100; ++count) {
-        char filename[64];
-        sprintf(filename, "test_data/%d.txt", count);
-        benchmark_one_file(results, filename, count);
+    for (int trial = 0; trial < 31; ++trial) {
+        measurements[trial] = measure_sort_once(filename, use_merge);
     }
 
-    benchmark_one_file(results, "test_data/250.txt", 250);
-    benchmark_one_file(results, "test_data/500.txt", 500);
-    benchmark_one_file(results, "test_data/750.txt", 750);
-    benchmark_one_file(results, "test_data/1000.txt", 1000);
-    benchmark_one_file(results, "test_data/1250.txt", 1250);
-    benchmark_one_file(results, "test_data/1500.txt", 1500);
-    benchmark_one_file(results, "test_data/1750.txt", 1750);
-    benchmark_one_file(results, "test_data/2000.txt", 2000);
+    for (int i = 1; i < 31; ++i) {
+        double value = measurements[i];
+        int j = i - 1;
+        while (j >= 0 && measurements[j] > value) {
+            measurements[j + 1] = measurements[j];
+            --j;
+        }
+        measurements[j + 1] = value;
+    }
 
-    fclose(results);
+    return measurements[15];
+}
+
+int benchmark_one_file(BenchmarkResult *result, char *filename, int count)
+{
+    result->count = count;
+    result->insertion_ms = measure_sort(filename, 0);
+    result->merge_ms = measure_sort(filename, 1);
+    return 1;
+}
+
+int run_benchmark(BenchmarkResult results[])
+{
+    FILE *output = fopen("benchmark_results.csv", "w");
+    fprintf(output, "count,insertion_ms,merge_ms\n");
+
+    int result_count = 0;
+
+    for (int count = 1; count <= 100; ++count) {
+        char filename[64];
+        sprintf(filename, "test_data/%d.txt", count);
+        result_count += benchmark_one_file(&results[result_count], filename, count);
+    }
+
+    result_count += benchmark_one_file(&results[result_count], "test_data/250.txt", 250);
+    result_count += benchmark_one_file(&results[result_count], "test_data/500.txt", 500);
+    result_count += benchmark_one_file(&results[result_count], "test_data/750.txt", 750);
+    result_count += benchmark_one_file(&results[result_count], "test_data/1000.txt", 1000);
+    result_count += benchmark_one_file(&results[result_count], "test_data/1250.txt", 1250);
+    result_count += benchmark_one_file(&results[result_count], "test_data/1500.txt", 1500);
+    result_count += benchmark_one_file(&results[result_count], "test_data/1750.txt", 1750);
+    result_count += benchmark_one_file(&results[result_count], "test_data/2000.txt", 2000);
+
+    for (int i = 0; i < result_count; ++i) {
+        fprintf(output, "%d,%.6f,%.6f\n", results[i].count,
+                results[i].insertion_ms, results[i].merge_ms);
+    }
+
+    fclose(output);
     system("python plot_benchmark.py");
-    printf("Результаты записаны в benchmark_results.csv\n");
+    return result_count;
 }

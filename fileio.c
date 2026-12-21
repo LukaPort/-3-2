@@ -2,6 +2,7 @@
 
 #include <ctype.h>
 #include <limits.h>
+#include<stdlib.h>
 
 void io_move_all(Stack *source, Stack *destination)
 {
@@ -42,7 +43,8 @@ int io_read_stack(FILE *input, Stack *stack)
                 reading = 1;
             }
         } else if (ch >= '0' && ch <= '9') {
-            int digit = ch - '0';
+            char str[2]={(char)ch, '\0'};
+            int digit = (int)strtol(str,NULL,10);
             long long limit = sign < 0 ? (long long)INT_MAX + 1 : INT_MAX;
             reading = 1;
             if (value > (limit - digit) / 10) {
@@ -75,7 +77,7 @@ int io_read_stack(FILE *input, Stack *stack)
     return 1;
 }
 
-void io_save_original(const char *filename, Stack *stack)
+void io_save_original(char *filename, Stack *stack)
 {
     FILE *file = fopen(filename, "w");
 
@@ -119,7 +121,7 @@ void write_sorted(FILE *output, Stack *stack, int include_label)
     stack_destroy(temporary);
 }
 
-void io_append_sorted(const char *filename, Stack *stack)
+void io_append_sorted(char *filename, Stack *stack)
 {
     FILE *file = fopen(filename, "a");
 
@@ -132,7 +134,7 @@ void io_print_sorted(FILE *output, Stack *stack)
     write_sorted(output, stack, 0);
 }
 
-void io_show_file(const char *filename, FILE *output)
+void io_show_file(char *filename, FILE *output)
 {
     FILE *file = fopen(filename, "r");
 

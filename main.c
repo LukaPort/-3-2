@@ -62,7 +62,14 @@ int run_interactive(void)
 int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "--benchmark") == 0) {
-        run_benchmark();
+        BenchmarkResult results[108];
+        int result_count = run_benchmark(results);
+        for (int i = 0; i < result_count; ++i) {
+            printf("%d чисел: вставки %.3f мс, слияние %.3f мс\n",
+                   results[i].count, results[i].insertion_ms,
+                   results[i].merge_ms);
+        }
+        printf("Результаты записаны в benchmark_results.csv\n");
         return 0;
     }
 
