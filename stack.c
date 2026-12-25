@@ -7,6 +7,8 @@ typedef struct StackNode {
     struct StackNode *next;
 } StackNode;
 
+
+
 struct Stack {
     StackNode *top;
 };
