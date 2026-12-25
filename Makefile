@@ -3,18 +3,18 @@ all: lab3.exe
 lab3.exe: main.o stack.o sort.o fileio.o benchmark.o
 	gcc -o lab3.exe main.o stack.o sort.o fileio.o benchmark.o
 
-main.o: main.c fileio.h sort.h stack.h
+main.o: main.c
 	gcc -c main.c -o main.o
 
-stack.o: stack.c stack.h
+stack.o: stack.c
 	gcc -c stack.c -o stack.o
 
-sort.o: sort.c sort.h stack.h
+sort.o: sort.c
 	gcc -c sort.c -o sort.o
 
-fileio.o: fileio.c fileio.h stack.h
+fileio.o: fileio.c
 	gcc -c fileio.c -o fileio.o
 
-benchmark.o: benchmark.c benchmark.h fileio.h sort.h stack.h
+benchmark.o: benchmark.c
 	gcc -c benchmark.c -o benchmark.o
 
