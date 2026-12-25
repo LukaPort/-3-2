@@ -33,8 +33,7 @@ double measure_sort_once(char *filename, int use_merge)
            (double)frequency.QuadPart;
 }
 
-void measure_sort(char *filename, int use_merge, double *median_ms,
-                  double *q1_ms, double *q3_ms)
+double measure_sort(char *filename, int use_merge)
 {
     double measurements[31];
 
@@ -52,27 +51,21 @@ void measure_sort(char *filename, int use_merge, double *median_ms,
         measurements[j + 1] = value;
     }
 
-    *q1_ms = measurements[7];
-    *median_ms = measurements[15];
-    *q3_ms = measurements[23];
+    return measurements[15];
 }
 
 int benchmark_one_file(BenchmarkResult *result, char *filename, int count)
 {
     result->count = count;
-    measure_sort(filename, 0, &result->insertion_ms,
-                 &result->insertion_q1_ms, &result->insertion_q3_ms);
-    measure_sort(filename, 1, &result->merge_ms,
-                 &result->merge_q1_ms, &result->merge_q3_ms);
+    result->insertion_ms = measure_sort(filename, 0);
+    result->merge_ms = measure_sort(filename, 1);
     return 1;
 }
 
 int run_benchmark(BenchmarkResult results[])
 {
     FILE *output = fopen("benchmark_results.csv", "w");
-    fprintf(output,
-            "count,insertion_ms,insertion_q1_ms,insertion_q3_ms,"
-            "merge_ms,merge_q1_ms,merge_q3_ms\n");
+    fprintf(output, "count,insertion_ms,merge_ms\n");
 
     int result_count = 0;
 
@@ -92,14 +85,8 @@ int run_benchmark(BenchmarkResult results[])
     result_count += benchmark_one_file(&results[result_count], "test_data/2000.txt", 2000);
 
     for (int i = 0; i < result_count; ++i) {
-        fprintf(output, "%d,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f\n",
-                results[i].count,
-                results[i].insertion_ms,
-                results[i].insertion_q1_ms,
-                results[i].insertion_q3_ms,
-                results[i].merge_ms,
-                results[i].merge_q1_ms,
-                results[i].merge_q3_ms);
+        fprintf(output, "%d,%.9f,%.9f\n", results[i].count,
+                results[i].insertion_ms, results[i].merge_ms);
     }
 
     fclose(output);
